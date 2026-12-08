@@ -575,7 +575,7 @@
                 <button type="button" class="tab-btn" data-tab="nutrition" onclick="switchTab('nutrition')">الوجبات والذكاء الاصطناعي</button>
                 <button type="button" class="tab-btn" data-tab="calculator" onclick="switchTab('calculator')">حاسبة الجسم</button>
                 <button type="button" class="tab-btn" data-tab="workout" onclick="switchTab('workout')">التمارين والخطط</button>
-                <button type="button" class="tab-btn" data-tab="steps" onclick="switchTab('steps')">الخطوات وعدّاد الكاميرا</button>
+                <button type="button" class="tab-btn" data-tab="steps" onclick="switchTab('steps')">الخطوات ومؤقت الراحة</button>
             </nav>
         </div>
     </header>
@@ -803,14 +803,14 @@
                         </div>
 
                         <div id="meal-preview-box" class="item-box hidden stack">
-                            <img id="meal-preview-img" alt="معاينة الوجبة" style="width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; background: #090d16;">
-                            <div class="row-flex">
-                                <input type="text" id="meal-context-hint" style="flex: 1;" placeholder="ملاحظة اختيارية (مثال: صحن كبسة دجاج متوسط)">
-                                <button type="button" id="analyze-meal-btn" class="btn btn-primary" onclick="analyzeMealImage()">تحليل السعرات</button>
-                            </div>
+                        <img id="meal-preview-img" alt="معاينة الوجبة" style="width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px; background: #090d16;">
+                        <div class="row-flex">
+                            <input type="text" id="meal-context-hint" style="flex: 1;" placeholder="ملاحظة اختيارية (مثال: بيضة مسلوقة أو صحن كبسة دجاج)">
+                            <button type="button" id="analyze-meal-btn" class="btn btn-primary" onclick="analyzeMealImage()">تحليل السعرات</button>
                         </div>
+                    </div>
 
-                        <div id="meal-ai-result" class="item-box hidden stack" style="border-color: var(--accent);">
+                    <div id="meal-ai-result" class="item-box hidden stack" style="border-color: var(--accent);">
                             <div class="row-flex" style="justify-content: space-between;">
                                 <div>
                                     <div id="ai-meal-source" style="font-size: 11px; font-weight: 800; color: var(--accent);"></div>
@@ -974,9 +974,66 @@
 
         <!-- 4. مولد الخطط ومكتبة التمارين -->
         <section id="tab-workout" class="tab-content hidden stack">
+            <!-- منشئ التمارين المخصص حسب اختيار المستخدم -->
+            <div class="card stack">
+                <div>
+                    <h2 class="section-title">تخصيص جدولك التدريبي بنفسك</h2>
+                    <p class="section-sub">اختر القسم أو التسمية (مثل: الجزء العلوي، الجزء السفلي، الدفع، السحب، أو تمرين خاص بك) وحدد التمارين والجولات والتكرارات التي تريدها.</p>
+                </div>
+
+                <div class="grid-3">
+                    <div>
+                        <label for="custom-split-area">المنطقة / نوع الروتين</label>
+                        <select id="custom-split-area" onchange="applySplitPresetName()">
+                            <option value="upper">الجزء العلوي (Upper Body)</option>
+                            <option value="lower">الجزء السفلي (Lower Body)</option>
+                            <option value="push">دفع (Push)</option>
+                            <option value="pull">سحب (Pull)</option>
+                            <option value="fullbody">كامل الجسم (Full Body)</option>
+                            <option value="core">البطن والكور (Core)</option>
+                            <option value="cardio">كارديو ولياقة (Cardio & Conditioning)</option>
+                            <option value="custom">مخصص بالكامل</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="custom-workout-name">اسم الجدول / الروتين</label>
+                        <input type="text" id="custom-workout-name" value="جدول الجزء العلوي المخصص" placeholder="مثال: الجزء العلوي - يوم القوة">
+                    </div>
+                    <div class="grid-2" style="gap: 10px;">
+                        <div>
+                            <label for="custom-sets-count">عدد الجولات</label>
+                            <input type="number" id="custom-sets-count" value="3" min="1" max="10">
+                        </div>
+                        <div>
+                            <label for="custom-reps-text">التكرارات / المدة</label>
+                            <input type="text" id="custom-reps-text" value="10-12" placeholder="10-12 أو 40 ث">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="row-flex" style="justify-content: space-between; margin-bottom: 8px;">
+                        <label style="margin: 0;">اختر التمارين التي تريد تضمينها (<span id="selected-ex-count">0</span> مختار):</label>
+                        <div class="row-flex" style="gap: 6px;">
+                            <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="selectSuggestedByArea()">تحديد مقترح للقسم</button>
+                            <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 11px;" onclick="clearSelectedExercises()">إلغاء التحديد</button>
+                        </div>
+                    </div>
+                    <div id="custom-exercise-picker" class="grid-3" style="max-height: 260px; overflow-y: auto; padding: 4px;"></div>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="saveCustomWorkout()">حفظ الجدول المخصص</button>
+
+                <div class="stack" style="gap: 10px;">
+                    <div style="font-size: 13px; font-weight: 800;">جداولك المخصصة المحفوظة:</div>
+                    <div id="custom-workouts-list" class="grid-2"></div>
+                </div>
+            </div>
+
+            <!-- مولد الخطط الجاهزة -->
             <div class="card row-flex" style="justify-content: space-between;">
                 <div>
-                    <h2 class="section-title">مولد الجدول الرياضي والغذائي الذكي</h2>
+                    <h3 class="section-title">مولد الجدول الأسبوعي الجاهز</h3>
                     <p class="section-sub">اختر عدد أيام التمرين والمستوى لتوليد جدول أسبوعي وخطة وجبات مقترحة.</p>
                 </div>
                 <div class="row-flex">
@@ -996,23 +1053,29 @@
 
             <div id="workout-plan-grid" class="grid-3"></div>
 
-            <!-- مكتبة التمارين الموسعة -->
+            <!-- مكتبة التمارين الموسعة لجميع الأنواع -->
             <div class="card stack">
                 <div class="row-flex" style="justify-content: space-between;">
                     <div>
-                        <h3 class="section-title">مكتبة التمارين الموسعة (حديد • وزن جسم • كارديو/HIIT • إطالة وإحماء)</h3>
-                        <p class="section-sub">صفّ التمارين حسب النوع أو العضلة أو ابحث بالاسم للاطلاع على نصائح الأداء.</p>
+                        <h3 class="section-title">مكتبة التمارين الشاملة لكل الأنواع</h3>
+                        <p class="section-sub">قوة بالبار والدمبل • أجهزة وكوابل • وزن الجسم • HIIT وكارديو • إطالة ومرونة • بطن وكور • بليومتريك • لياقة رياضية.</p>
                     </div>
                     <div class="row-flex">
                         <select id="ex-type-filter" onchange="renderExerciseLibrary()" style="width: auto;">
                             <option value="all">كل الأنواع</option>
-                            <option value="weights">حديد وأوزان</option>
-                            <option value="calisthenics">وزن الجسم</option>
+                            <option value="weights">قوة (بار ودمبل)</option>
+                            <option value="machines">أجهزة وكوابل</option>
+                            <option value="calisthenics">وزن الجسم (Calisthenics)</option>
                             <option value="cardio">كارديو و HIIT</option>
-                            <option value="mobility">إطالة وإحماء</option>
+                            <option value="mobility">إطالة ومرونة</option>
+                            <option value="core">بطن وكور (Core)</option>
+                            <option value="plyometrics">بليومتريك وانفجار عضلي</option>
+                            <option value="conditioning">لياقة رياضية وتحمل</option>
                         </select>
                         <select id="ex-muscle-filter" onchange="renderExerciseLibrary()" style="width: auto;">
                             <option value="all">كل العضلات</option>
+                            <option value="upper">الجزء العلوي</option>
+                            <option value="lower">الجزء السفلي</option>
                             <option value="chest">الصدر</option>
                             <option value="back">الظهر</option>
                             <option value="legs">الأرجل</option>
@@ -1036,7 +1099,7 @@
             </div>
         </section>
 
-        <!-- 5. الخطوات ومؤقت الراحة وعدّاد الكاميرا -->
+        <!-- 5. الخطوات ومؤقت الراحة -->
         <section id="tab-steps" class="tab-content hidden stack">
             <div class="grid-2">
                 <!-- عداد الخطوات -->
@@ -1115,67 +1178,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- عدّاد التكرارات عبر الكاميرا -->
-            <div class="card stack">
-                <div class="row-flex" style="justify-content: space-between;">
-                    <div>
-                        <h2 class="section-title">عدّاد التكرارات بالذكاء الاصطناعي عبر الكاميرا</h2>
-                        <p class="section-sub">اختر التمرين وشغّل الكاميرا لعدّ التكرارات لحظياً مع دعم التحليل الدوري عبر Gemini عند توفر المفتاح.</p>
-                    </div>
-                    <div class="row-flex">
-                        <select id="rep-exercise-select" onchange="resetRepCounter(false)" style="width: auto;">
-                            <option value="pushups">الضغط (Push-ups)</option>
-                            <option value="squats">السكوات (Squats)</option>
-                            <option value="crunches">المعدة (Crunches)</option>
-                            <option value="deadlift">الديدليفت (Deadlift)</option>
-                            <option value="shoulder_press">ضغط الكتف (Shoulder Press)</option>
-                        </select>
-                        <select id="rep-mode-select" style="width: auto;">
-                            <option value="motion">تتبع الحركة المباشر (فوري)</option>
-                            <option value="gemini">فحص دوري عبر Gemini Vision</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="split-12">
-                    <div class="stack">
-                        <div class="camera-stage">
-                            <video id="rep-video" autoplay playsinline muted class="hidden"></video>
-                            <canvas id="rep-process-canvas" class="hidden"></canvas>
-                            <div id="rep-camera-placeholder" style="text-align: center; padding: 18px; color: #94a3b8;">
-                                <div style="font-weight: 800; color: #ffffff; margin-bottom: 4px;">الكاميرا متوقفة حالياً</div>
-                                <div style="font-size: 12px;">اضغط "تشغيل الكاميرا" لبدء عدّ التكرارات تلقائياً.</div>
-                            </div>
-                            <div id="rep-live-overlay" class="camera-overlay hidden">
-                                <span id="rep-phase-badge" class="overlay-pill">وضع الاستعداد</span>
-                                <span id="rep-motion-meter" class="overlay-pill">الحركة: 0%</span>
-                            </div>
-                        </div>
-
-                        <div class="row-flex">
-                            <button type="button" class="btn btn-primary" style="flex: 1;" onclick="startRepCamera()">تشغيل الكاميرا والعدّاد</button>
-                            <button type="button" class="btn btn-danger" onclick="stopRepCamera()">إيقاف الكاميرا</button>
-                            <button type="button" class="btn btn-secondary" onclick="resetRepCounter(true)">تصفير العداد</button>
-                        </div>
-                    </div>
-
-                    <div class="stack">
-                        <div class="timer-screen" style="margin: 0;">
-                            <div style="font-size: 12px; color: #94a3b8;">التكرارات المكتملة</div>
-                            <div id="rep-count-display" class="timer-digits" style="font-size: 60px;">0</div>
-                            <div id="rep-feedback-text" style="font-size: 12px; color: #cbd5e1; margin-top: 6px;">جاهز لبدء العدّ.</div>
-                        </div>
-
-                        <button type="button" class="btn btn-primary" onclick="logCompletedSet()">حفظ الجولة في سجل التمارين</button>
-
-                        <div>
-                            <div style="font-size: 12px; font-weight: 800; margin-bottom: 6px;">الجولات المسجلة اليوم:</div>
-                            <div id="workout-sets-log" class="scroll-list" style="max-height: 160px;"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </section>
     </main>
 
@@ -1194,26 +1196,26 @@
             { id: 6, name: "شاورما دجاج", category: "arabic", cal: 215, pro: 14, carb: 22, fat: 8, defaultQty: 220 },
             { id: 7, name: "سليق", category: "arabic", cal: 150, pro: 9, carb: 18, fat: 4.5, defaultQty: 250 },
             { id: 8, name: "تونة مصفاة بالماء", category: "protein", cal: 116, pro: 26, carb: 0, fat: 0.8, defaultQty: 120 },
-            { id: 9, name: "بيض مسلوق", category: "protein", cal: 155, pro: 13, carb: 1.1, fat: 11, defaultQty: 150 },
-            { id: 10, name: "رز أبيض مطبوخ", category: "carbs", cal: 130, pro: 2.7, carb: 28, fat: 0.3, defaultQty: 200 },
-            { id: 11, name: "بطاطا حلوة مشوية", category: "carbs", cal: 90, pro: 2, carb: 21, fat: 0.1, defaultQty: 200 },
-            { id: 12, name: "زبادي يوناني قليل الدسم", category: "protein", cal: 59, pro: 10, carb: 3.6, fat: 0.4, defaultQty: 170 }
-        ];
-
-        // مكتبة التمارين الموسعة
+        // مكتبة التمارين الموسعة لجميع الأنواع
         const EXERCISE_LIBRARY = [
-            { id: "e1", name: "بنش برس مستوي بالبار", type: "weights", muscle: "chest", level: "متوسط", tip: "أنزل البار بتحكم نحو منتصف الصدر مع ثبات لوحي الكتف والقدمين على الأرض." },
-            { id: "e2", name: "سحب علوي للظهر (Lat Pulldown)", type: "weights", muscle: "back", level: "مبتدئ", tip: "اسحب البار نحو أعلى الصدر بتركيز على الكوعين دون شد الرقبة للخلف." },
-            { id: "e3", name: "سكوات خلفي بالبار (Barbell Squat)", type: "weights", muscle: "legs", level: "متوسط", tip: "حافظ على استقامة الظهر وانزل بعمق مريح ومضبوط مع توجيه الركبتين للخارج." },
-            { id: "e4", name: "رفعة ميتة رومانية (Romanian Deadlift)", type: "weights", muscle: "legs", level: "متوسط", tip: "ادفع الورك للخلف مع ثني خفيف للركبة واشعر بتمدد العضلة الخلفية للفخذ." },
-            { id: "e5", name: "ضغط أكتاف علوي بالدمبل", type: "weights", muscle: "shoulders", level: "مبتدئ", tip: "شد عضلات البطن وحافظ على ثبات الجذع أثناء رفع الدمبل للأعلى." },
-            { id: "e6", name: "تمرين الضغط (Push-ups)", type: "calisthenics", muscle: "chest", level: "مبتدئ", tip: "اجعل الجسم خطاً مستقيماً من الرأس للقدمين وادفع بقوة دون تقوس الوسط." },
-            { id: "e7", name: "العقلة (Pull-ups)", type: "calisthenics", muscle: "back", level: "متوسط", tip: "ابدأ من تعليق كامل واسحب الذقن فوق المستوى العلوي بتحكم." },
-            { id: "e8", name: "السكوات بوزن الجسم (Bodyweight Squat)", type: "calisthenics", muscle: "legs", level: "مبتدئ", tip: "وزّع الوزن على كامل القدم وابقِ الصدر مرفوعاً طوال النزول والصعود." },
-            { id: "e9", name: "بلانك ثابت (Plank)", type: "calisthenics", muscle: "core", level: "مبتدئ", tip: "ادفع الأرض بالساعدين وشد البطن والمؤخرة لتجنب سقوط الحوض." },
-            { id: "e10", name: "كارديو HIIT متقطع", type: "cardio", muscle: "fullbody", level: "متقدم", tip: "تناوب بين جولات قصيرة عالية الجهد وفترات راحة أو مشي هادئ." },
-            { id: "e11", name: "مشي سريع مائل على السير", type: "cardio", muscle: "legs", level: "مبتدئ", tip: "مناسب لحرق السعرات وتقوية الأرجل بضغط منخفض على المفاصل." },
-            { id: "e12", name: "إحماء وإطالة ديناميكية للورك والظهر", type: "mobility", muscle: "fullbody", level: "مبتدئ", tip: "نفّذ حركات انسيابية قبل التمرين لتهيئة المفاصل والعضلات." }
+            { id: "e1", name: "بنش برس مستوي بالبار", type: "weights", muscle: "chest", areas: ["upper", "push"], level: "متوسط", tip: "أنزل البار بتحكم نحو منتصف الصدر مع ثبات لوحي الكتف والقدمين على الأرض." },
+            { id: "e2", name: "سحب علوي للظهر (Lat Pulldown)", type: "machines", muscle: "back", areas: ["upper", "pull"], level: "مبتدئ", tip: "اسحب البار نحو أعلى الصدر بتركيز على الكوعين دون شد الرقبة للخلف." },
+            { id: "e3", name: "سكوات خلفي بالبار (Barbell Squat)", type: "weights", muscle: "legs", areas: ["lower", "fullbody"], level: "متوسط", tip: "حافظ على استقامة الظهر وانزل بعمق مريح ومضبوط مع توجيه الركبتين للخارج." },
+            { id: "e4", name: "رفعة ميتة رومانية (Romanian Deadlift)", type: "weights", muscle: "legs", areas: ["lower"], level: "متوسط", tip: "ادفع الورك للخلف مع ثني خفيف للركبة واشعر بتمدد العضلة الخلفية للفخذ." },
+            { id: "e5", name: "ضغط أكتاف علوي بالدمبل", type: "weights", muscle: "shoulders", areas: ["upper", "push"], level: "مبتدئ", tip: "شد عضلات البطن وحافظ على ثبات الجذع أثناء رفع الدمبل للأعلى." },
+            { id: "e6", name: "تمرين الضغط (Push-ups)", type: "calisthenics", muscle: "chest", areas: ["upper", "push", "fullbody"], level: "مبتدئ", tip: "اجعل الجسم خطاً مستقيماً من الرأس للقدمين وادفع بقوة دون تقوس الوسط." },
+            { id: "e7", name: "العقلة (Pull-ups)", type: "calisthenics", muscle: "back", areas: ["upper", "pull"], level: "متوسط", tip: "ابدأ من تعليق كامل واسحب الذقن فوق المستوى العلوي بتحكم." },
+            { id: "e8", name: "السكوات بوزن الجسم (Bodyweight Squat)", type: "calisthenics", muscle: "legs", areas: ["lower", "fullbody"], level: "مبتدئ", tip: "وزّع الوزن على كامل القدم وابقِ الصدر مرفوعاً طوال النزول والصعود." },
+            { id: "e9", name: "بلانك ثابت (Plank)", type: "core", muscle: "core", areas: ["core", "fullbody"], level: "مبتدئ", tip: "ادفع الأرض بالساعدين وشد البطن والمؤخرة لتجنب سقوط الحوض." },
+            { id: "e10", name: "كارديو HIIT متقطع", type: "cardio", muscle: "fullbody", areas: ["cardio", "fullbody"], level: "متقدم", tip: "تناوب بين جولات قصيرة عالية الجهد وفترات راحة أو مشي هادئ." },
+            { id: "e11", name: "مشي سريع مائل على السير", type: "cardio", muscle: "legs", areas: ["cardio", "lower"], level: "مبتدئ", tip: "مناسب لحرق السعرات وتقوية الأرجل بضغط منخفض على المفاصل." },
+            { id: "e12", name: "إحماء وإطالة ديناميكية للورك والظهر", type: "mobility", muscle: "fullbody", areas: ["fullbody", "lower", "upper"], level: "مبتدئ", tip: "نفّذ حركات انسيابية قبل التمرين لتهيئة المفاصل والعضلات." },
+            { id: "e13", name: "تجديف بالكابل جالس (Seated Cable Row)", type: "machines", muscle: "back", areas: ["upper", "pull"], level: "مبتدئ", tip: "اسحب المقبض نحو البطن مع ضم لوحي الكتف في نهاية الحركة." },
+            { id: "e14", name: "دفع أرجل بالجهاز (Leg Press)", type: "machines", muscle: "legs", areas: ["lower"], level: "مبتدئ", tip: "لا تقفل الركبتين بقوة في الأعلى وحافظ على أسفل الظهر ملامساً للمقعد." },
+            { id: "e15", name: "رفرفة جانبية للأكتاف بالدمبل", type: "weights", muscle: "shoulders", areas: ["upper", "push"], level: "مبتدئ", tip: "ارفع الذراعين بزاوية خفيفة حتى مستوى الكتف دون تأرجح الجذع." },
+            { id: "e16", name: "متسلق الجبال (Mountain Climbers)", type: "core", muscle: "core", areas: ["core", "cardio"], level: "متوسط", tip: "حافظ على ثبات الكتفين فوق الكفين وبدّل الركبتين بسرعة مضبوطة." },
+            { id: "e17", name: "قفز الصندوق / القفز العمودي (Box Jump)", type: "plyometrics", muscle: "legs", areas: ["lower", "cardio"], level: "متوسط", tip: "اهبط برفق على مقدمة القدم مع ثني الركبتين لامتصاص الصدمة." },
+            { id: "e18", name: "جر الزلاجة أو تمرين التحمل الرياضي", type: "conditioning", muscle: "fullbody", areas: ["cardio", "lower", "fullbody"], level: "متقدم", tip: "حافظ على إيقاع تنفس منتظم وتماسك الجذع خلال جولات التحمل." }
         ];
 
         // حالة التطبيق الافتراضية
@@ -1237,7 +1239,7 @@
                 bodyFat: 18.2
             },
             meals: [],
-            workoutSets: [],
+            customWorkouts: [],
             steps: 0,
             stepsGoal: 10000,
             waterCups: 0
@@ -1599,128 +1601,242 @@
         }
 
         function showMealPreview(dataUrl) {
-            document.getElementById("meal-preview-img").src = dataUrl;
+            const imgEl = document.getElementById("meal-preview-img");
+            imgEl.onload = function () {
+                inspectImageVisualCues(imgEl);
+            };
+            imgEl.src = dataUrl;
             document.getElementById("meal-preview-box").classList.remove("hidden");
             document.getElementById("meal-ai-result").classList.add("hidden");
         }
 
+        let visualImageCues = {
+            isLightBrightObject: false,
+            isCompactSingleItem: false,
+            aspectRatio: 1
+        };
+
+        function inspectImageVisualCues(imgEl) {
+            try {
+                const w = imgEl.naturalWidth || 1;
+                const h = imgEl.naturalHeight || 1;
+                visualImageCues.aspectRatio = w / h;
+
+                const c = document.createElement("canvas");
+                c.width = 64;
+                c.height = 64;
+                const ctx = c.getContext("2d", { willReadFrequently: true });
+                ctx.drawImage(imgEl, 0, 0, 64, 64);
+
+                // فحص المنطقة المركزية للصورة لمعرفة ما إذا كان هناك عنصر فاتح واضح مثل بيضة
+                const centerData = ctx.getImageData(18, 18, 28, 28).data;
+                let brightPixels = 0;
+                let totalCenter = centerData.length / 4;
+                for (let i = 0; i < centerData.length; i += 4) {
+                    const avg = (centerData[i] + centerData[i + 1] + centerData[i + 2]) / 3;
+                    if (avg > 175) brightPixels++;
+                }
+                const brightRatio = brightPixels / totalCenter;
+                visualImageCues.isLightBrightObject = brightRatio > 0.25 && brightRatio < 0.92;
+                visualImageCues.isCompactSingleItem = brightRatio >= 0.15 && brightRatio <= 0.75;
+            } catch (err) {
+                visualImageCues = { isLightBrightObject: false, isCompactSingleItem: false, aspectRatio: 1 };
+            }
+        }
+
         function estimateMealLocally(hintText) {
-            const h = (hintText || "").toLowerCase();
-            if (h.includes("كبسة") || h.includes("رز") || h.includes("دجاج")) {
+            const rawHint = (hintText || "").trim();
+            const h = rawHint.toLowerCase();
+
+            // 1. التعرف على البيضة سواء من الملاحظة أو من شكل/سطوع العنصر المفرد في الصورة
+            const mentionsEgg = h.includes("بيض") || h.includes("egg");
+            const looksLikeSingleEgg = !rawHint && visualImageCues.isLightBrightObject && visualImageCues.isCompactSingleItem;
+
+            if (mentionsEgg || looksLikeSingleEgg) {
+                const countMatch = rawHint.match(/(\d+)/);
+                const count = countMatch ? Math.max(1, Math.min(12, parseInt(countMatch[1], 10))) : 1;
+                const fried = h.includes("مقلي") || h.includes("زيت") || h.includes("زبدة") || h.includes("أومليت");
+                const perEggCal = fried ? 115 : 72;
+                const perEggPro = 6.3;
+                const perEggCarb = 0.4;
+                const perEggFat = fried ? 9.5 : 5.0;
+
                 return {
-                    source: "تقدير ذكي فوري (بدون مفتاح API)",
-                    name: "وجبة دجاج وأرز تقديرية",
-                    cal: 530, pro: 36, carb: 56, fat: 15,
-                    notes: "تقدير تقريبي لحصة متوسطة من البروتين والأرز والدهون المضافة."
+                    source: looksLikeSingleEgg && !mentionsEgg
+                        ? "تقدير ذكي فوري (تم رصد عنصر بيضوي فاتح مفرد)"
+                        : "تقدير ذكي فوري (حسب العنصر المحدد)",
+                    name: count > 1 ? (count + " بيضات" + (fried ? " مقلية" : " مسلوقة")) : ("بيضة واحدة" + (fried ? " مقلية" : " مسلوقة")),
+                    cal: Math.round(perEggCal * count),
+                    pro: +(perEggPro * count).toFixed(1),
+                    carb: +(perEggCarb * count).toFixed(1),
+                    fat: +(perEggFat * count).toFixed(1),
+                    notes: fried
+                        ? "تقدير لبيض مطهو مع دهون طهي؛ البيضة المسلوقة الواحدة نحو 72 سعرة."
+                        : "تقدير للبيضة الواحدة متوسطة/كبيرة (~72 سعرة، ~6.3 جم بروتين). عدّل العدد أو أضف ملاحظة إذا كانت مقلية."
                 };
             }
-            if (h.includes("شوفان") || h.includes("بيض") || h.includes("تمر")) {
+
+            if (h.includes("تمر") || h.includes("موز") || h.includes("تفاح") || h.includes("فواكه") || h.includes("سناك")) {
                 return {
-                    source: "تقدير ذكي فوري (بدون مفتاح API)",
-                    name: "وجبة رياضية تقديرية",
-                    cal: 420, pro: 25, carb: 48, fat: 13,
-                    notes: "تقدير تقريبي يعتمد على حجم الحصة الظاهرة."
+                    source: "تقدير ذكي فوري (سناك / فاكهة)",
+                    name: rawHint || "حصة فاكهة / سناك تقديرية",
+                    cal: 130, pro: 1.5, carb: 32, fat: 0.5,
+                    notes: "تقدير تقريبي لحصة خفيفة أو فاكهة."
                 };
             }
+
+            if (h.includes("كبسة") || h.includes("رز") || h.includes("دجاج") || h.includes("لحم") || h.includes("شاورما")) {
+                return {
+                    source: "تقدير ذكي فوري (وجبة رئيسية)",
+                    name: rawHint || "وجبة بروتين وأرز تقديرية",
+                    cal: 520, pro: 36, carb: 54, fat: 16,
+                    notes: "تقدير تقريبي لوجبة رئيسية متوسطة الحجم؛ يمكنك تعديل الأرقام أو إضافة مفتاح Gemini API للتحليل البصري الأدق."
+                };
+            }
+
+            // تقدير معتدل لعنصر بسيط غير محدد بدلاً من افتراض وجبة ثقيلة كبيرة
             return {
                 source: "تقدير ذكي فوري (بدون مفتاح API)",
-                name: "وجبة متكاملة تقديرية",
-                cal: 475, pro: 29, carb: 47, fat: 16,
-                notes: "تقدير مبدئي للسعرات والماكروز؛ يمكنك تعديل القيم أو إضافة مفتاح Gemini API للتحليل البصري المباشر."
+                name: rawHint || "صنف غذائي تقديري (حصة بسيطة)",
+                cal: 165, pro: 8.5, carb: 14, fat: 7.5,
+                notes: "تقدير مبدئي لحصة بسيطة؛ اكتب اسم الطعام في الملاحظة أو أضف مفتاح Gemini API للحصول على تحليل بصري مفصل."
             };
         }
 
         async function analyzeMealImage() {
-            if (!mealBase64) {
-                showToast("اختر أو التقط صورة للوجبة أولاً", "warn");
+        // مكتبة التمارين ومولد الخطط (3 إلى 6 أيام) + منشئ الجداول المخصصة
+        let selectedCustomExerciseIds = ["e1", "e2", "e5", "e15"];
+
+        function renderCustomExercisePicker() {
+            const picker = document.getElementById("custom-exercise-picker");
+            const countEl = document.getElementById("selected-ex-count");
+            if (!picker) return;
+
+            if (countEl) countEl.textContent = String(selectedCustomExerciseIds.length);
+
+            picker.innerHTML = EXERCISE_LIBRARY.map(function (ex) {
+                const checked = selectedCustomExerciseIds.includes(ex.id);
+                return (
+                    '<label class="item-box row-flex" style="margin: 0; cursor: pointer; justify-content: flex-start; gap: 8px; border-color: ' + (checked ? 'var(--accent)' : 'var(--border-color)') + ';">' +
+                        '<input type="checkbox" ' + (checked ? "checked" : "") + ' onchange="toggleCustomExerciseSelection(\'' + ex.id + '\')" style="width: auto; margin: 0;">' +
+                        '<span style="font-size: 12px; font-weight: 700;">' + ex.name + '</span>' +
+                    '</label>'
+                );
+            }).join("");
+        }
+
+        function toggleCustomExerciseSelection(exId) {
+            const idx = selectedCustomExerciseIds.indexOf(exId);
+            if (idx >= 0) {
+                selectedCustomExerciseIds.splice(idx, 1);
+            } else {
+                selectedCustomExerciseIds.push(exId);
+            }
+            renderCustomExercisePicker();
+        }
+
+        function applySplitPresetName() {
+            const area = document.getElementById("custom-split-area").value;
+            const nameInput = document.getElementById("custom-workout-name");
+            const labels = {
+                upper: "جدول الجزء العلوي المخصص",
+                lower: "جدول الجزء السفلي المخصص",
+                push: "جدول الدفع (Push) المخصص",
+                pull: "جدول السحب (Pull) المخصص",
+                fullbody: "جدول كامل الجسم المخصص",
+                core: "جدول البطن والكور المخصص",
+                cardio: "جدول الكارديو واللياقة المخصص",
+                custom: "جدولي التدريبي المخصص"
+            };
+            if (nameInput && labels[area]) {
+                nameInput.value = labels[area];
+            }
+        }
+
+        function selectSuggestedByArea() {
+            const area = document.getElementById("custom-split-area").value;
+            if (area === "custom") {
+                showToast("في الوضع المخصص اختر التمارين التي تناسبك يدوياً", "warn");
                 return;
             }
-            const btn = document.getElementById("analyze-meal-btn");
-            const hint = document.getElementById("meal-context-hint").value.trim();
-            const apiKey = (document.getElementById("gemini-api-key").value.trim() || appState.geminiApiKey);
+            const matched = EXERCISE_LIBRARY.filter(function (ex) {
+                return Array.isArray(ex.areas) && ex.areas.includes(area);
+            }).map(function (ex) { return ex.id; });
 
-            btn.disabled = true;
-            btn.textContent = "جاري التحليل...";
+            selectedCustomExerciseIds = matched.length > 0 ? matched : ["e1", "e2", "e3"];
+            renderCustomExercisePicker();
+            showToast("تم تحديد التمارين المقترحة للقسم المختار");
+        }
 
-            try {
-                let result;
-                if (apiKey) {
-                    const prompt = "حلل صورة الوجبة الغذائية وأعد JSON فقط بدون markdown بهذا الشكل: {\"name\":\"اسم الوجبة\",\"cal\":500,\"pro\":35,\"carb\":50,\"fat\":15,\"notes\":\"ملاحظة قصيرة بالعربية\"}" + (hint ? " ملاحظة: " + hint : "");
-                    const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            contents: [{
-                                role: "user",
-                                parts: [
-                                    { text: prompt },
-                                    { inlineData: { mimeType: mealMime, data: mealBase64 } }
-                                ]
-                            }]
-                        })
-                    });
-                    if (!resp.ok) throw new Error("API error");
-                    const json = await resp.json();
-                    const rawText = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "";
-                    const parsed = JSON.parse(rawText.replace(/```json|```/g, "").trim());
-                    result = {
-                        source: "تحليل Gemini Vision",
-                        name: parsed.name || "وجبة محللة بالذكاء الاصطناعي",
-                        cal: Math.max(1, Math.round(Number(parsed.cal) || 400)),
-                        pro: Math.max(0, +(Number(parsed.pro) || 25).toFixed(1)),
-                        carb: Math.max(0, +(Number(parsed.carb) || 40).toFixed(1)),
-                        fat: Math.max(0, +(Number(parsed.fat) || 12).toFixed(1)),
-                        notes: parsed.notes || "تقدير بصري للسعرات والماكروز."
-                    };
-                } else {
-                    result = estimateMealLocally(hint);
-                }
+        function clearSelectedExercises() {
+            selectedCustomExerciseIds = [];
+            renderCustomExercisePicker();
+        }
 
-                lastMealEstimate = result;
-                document.getElementById("ai-meal-source").textContent = result.source;
-                document.getElementById("ai-meal-title").textContent = result.name;
-                document.getElementById("ai-meal-cal").textContent = result.cal + " سعرة";
-                document.getElementById("ai-meal-pro").textContent = result.pro + "g";
-                document.getElementById("ai-meal-carb").textContent = result.carb + "g";
-                document.getElementById("ai-meal-fat").textContent = result.fat + "g";
-                document.getElementById("ai-meal-notes").textContent = result.notes;
-                document.getElementById("meal-ai-result").classList.remove("hidden");
-                showToast("تم تقدير سعرات الوجبة");
-            } catch (err) {
-                const fallback = estimateMealLocally(hint);
-                fallback.source = "تقدير ذكي احتياطي";
-                lastMealEstimate = fallback;
-                document.getElementById("ai-meal-source").textContent = fallback.source;
-                document.getElementById("ai-meal-title").textContent = fallback.name;
-                document.getElementById("ai-meal-cal").textContent = fallback.cal + " سعرة";
-                document.getElementById("ai-meal-pro").textContent = fallback.pro + "g";
-                document.getElementById("ai-meal-carb").textContent = fallback.carb + "g";
-                document.getElementById("ai-meal-fat").textContent = fallback.fat + "g";
-                document.getElementById("ai-meal-notes").textContent = fallback.notes;
-                document.getElementById("meal-ai-result").classList.remove("hidden");
-                showToast("تم استخدام التقدير الذكي الفوري", "warn");
-            } finally {
-                btn.disabled = false;
-                btn.textContent = "تحليل السعرات";
+        function saveCustomWorkout() {
+            if (selectedCustomExerciseIds.length === 0) {
+                showToast("اختر تمريناً واحداً على الأقل لحفظ الجدول", "warn");
+                return;
             }
-        }
+            const area = document.getElementById("custom-split-area").value;
+            const name = (document.getElementById("custom-workout-name").value || "").trim() || "جدول تمرين مخصص";
+            const sets = Math.max(1, Math.min(12, parseInt(document.getElementById("custom-sets-count").value, 10) || 3));
+            const reps = (document.getElementById("custom-reps-text").value || "").trim() || "10-12";
 
-        function addAnalyzedMealToLog() {
-            if (!lastMealEstimate) return;
-            appState.meals.unshift({
-                uid: Date.now(),
-                name: lastMealEstimate.name + " (AI)",
-                cal: lastMealEstimate.cal,
-                pro: lastMealEstimate.pro,
-                carb: lastMealEstimate.carb,
-                fat: lastMealEstimate.fat
+            const chosenNames = selectedCustomExerciseIds.map(function (id) {
+                const found = EXERCISE_LIBRARY.find(function (e) { return e.id === id; });
+                return found ? found.name : id;
             });
+
+            if (!Array.isArray(appState.customWorkouts)) appState.customWorkouts = [];
+            appState.customWorkouts.unshift({
+                id: Date.now(),
+                name: name,
+                area: area,
+                sets: sets,
+                reps: reps,
+                exercises: chosenNames
+            });
+
             saveState();
-            updateAllUI();
-            showToast("تمت إضافة الوجبة إلى سجل اليوم");
+            renderCustomWorkoutsList();
+            showToast("تم حفظ جدول التمرين المخصص");
         }
 
-        // مكتبة التمارين ومولد الخطط (3 إلى 6 أيام)
+        function deleteCustomWorkout(id) {
+            appState.customWorkouts = (appState.customWorkouts || []).filter(function (w) { return w.id !== id; });
+            saveState();
+            renderCustomWorkoutsList();
+        }
+
+        function renderCustomWorkoutsList() {
+            const container = document.getElementById("custom-workouts-list");
+            if (!container) return;
+            const list = appState.customWorkouts || [];
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="item-box" style="grid-column: 1 / -1; text-align: center; color: var(--text-muted);">لم تقم بحفظ جداول مخصصة بعد. اختر التمارين بالأعلى ثم اضغط "حفظ الجدول المخصص".</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(function (w) {
+                return (
+                    '<div class="item-box stack" style="gap: 8px;">' +
+                        '<div class="row-flex" style="justify-content: space-between;">' +
+                            '<strong style="font-size: 15px;">' + w.name + '</strong>' +
+                            '<button type="button" class="btn btn-danger" style="padding: 5px 10px; font-size: 11px;" onclick="deleteCustomWorkout(' + w.id + ')">حذف</button>' +
+                        '</div>' +
+                        '<div style="font-size: 12px; color: var(--accent); font-weight: 700;">' + w.sets + ' جولات × ' + w.reps + '</div>' +
+                        '<div class="stack" style="gap: 4px;">' +
+                            w.exercises.map(function (exName) {
+                                return '<div style="font-size: 12px; color: var(--text-muted);">• ' + exName + '</div>';
+                            }).join("") +
+                        '</div>' +
+                    '</div>'
+                );
+            }).join("");
+        }
+
         function renderExerciseLibrary() {
             const grid = document.getElementById("exercise-library-grid");
             if (!grid) return;
@@ -1729,15 +1845,22 @@
             const q = document.getElementById("ex-search-input").value.trim().toLowerCase();
 
             const typeMap = {
-                weights: "حديد وأوزان",
+                weights: "قوة (بار ودمبل)",
+                machines: "أجهزة وكوابل",
                 calisthenics: "وزن الجسم",
                 cardio: "كارديو و HIIT",
-                mobility: "إطالة وإحماء"
+                mobility: "إطالة ومرونة",
+                core: "بطن وكور",
+                plyometrics: "بليومتريك",
+                conditioning: "لياقة رياضية"
             };
 
             const filtered = EXERCISE_LIBRARY.filter(function (ex) {
                 const okType = typeVal === "all" || ex.type === typeVal;
-                const okMuscle = muscleVal === "all" || ex.muscle === muscleVal;
+                const okMuscle =
+                    muscleVal === "all" ||
+                    ex.muscle === muscleVal ||
+                    (Array.isArray(ex.areas) && ex.areas.includes(muscleVal));
                 const okSearch = !q || ex.name.toLowerCase().includes(q) || ex.tip.toLowerCase().includes(q);
                 return okType && okMuscle && okSearch;
             });
@@ -1988,209 +2111,6 @@
             document.getElementById("timer-status").textContent = "جاهز للبدء";
         }
 
-        // عدّاد التكرارات بالذكاء الاصطناعي عبر الكاميرا
-        let repStream = null;
-        let repRafId = null;
-        let repGeminiTimer = null;
-        let repCounter = 0;
-        let repState = "up";
-        let prevFrame = null;
-        let smoothMotion = 0;
-        let checkingGeminiRep = false;
-
-        const REP_LABELS = {
-            pushups: "الضغط",
-            squats: "السكوات",
-            crunches: "المعدة",
-            deadlift: "الديدليفت",
-            shoulder_press: "ضغط الكتف"
-        };
-
-        function resetRepCounter(notify) {
-            repCounter = 0;
-            repState = "up";
-            smoothMotion = 0;
-            document.getElementById("rep-count-display").textContent = "0";
-            document.getElementById("rep-phase-badge").textContent = "وضع الاستعداد";
-            document.getElementById("rep-motion-meter").textContent = "الحركة: 0%";
-            document.getElementById("rep-feedback-text").textContent = "جاهز لبدء العدّ.";
-            if (notify) showToast("تم تصفير عدّاد التكرارات");
-        }
-
-        async function startRepCamera() {
-            try {
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                    showToast("المتصفح لا يدعم الوصول للكاميرا", "warn");
-                    return;
-                }
-                if (repStream) return;
-
-                repStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: "user" }, width: { ideal: 640 }, height: { ideal: 480 } },
-                    audio: false
-                });
-
-                const video = document.getElementById("rep-video");
-                video.srcObject = repStream;
-                video.classList.remove("hidden");
-                document.getElementById("rep-camera-placeholder").classList.add("hidden");
-                document.getElementById("rep-live-overlay").classList.remove("hidden");
-
-                const mode = document.getElementById("rep-mode-select").value;
-                const apiKey = (document.getElementById("gemini-api-key") && document.getElementById("gemini-api-key").value.trim()) || appState.geminiApiKey;
-
-                if (mode === "gemini" && apiKey) {
-                    startGeminiRepChecker(apiKey);
-                } else {
-                    if (mode === "gemini" && !apiKey) {
-                        document.getElementById("rep-mode-select").value = "motion";
-                        showToast("لا يوجد مفتاح API؛ تم استخدام تتبع الحركة المباشر", "warn");
-                    }
-                    startMotionRepChecker();
-                }
-                showToast("تم تشغيل الكاميرا لعدّ التكرارات");
-            } catch (err) {
-                showToast("تعذر تشغيل الكاميرا. تحقق من الإذن أو توفر الكاميرا.", "err");
-            }
-        }
-
-        function stopRepCamera() {
-            if (repRafId) {
-                cancelAnimationFrame(repRafId);
-                repRafId = null;
-            }
-            if (repGeminiTimer) {
-                clearInterval(repGeminiTimer);
-                repGeminiTimer = null;
-            }
-            if (repStream) {
-                repStream.getTracks().forEach(function (t) { t.stop(); });
-                repStream = null;
-            }
-            prevFrame = null;
-            const video = document.getElementById("rep-video");
-            if (video) video.classList.add("hidden");
-            const ph = document.getElementById("rep-camera-placeholder");
-            if (ph) ph.classList.remove("hidden");
-            const ov = document.getElementById("rep-live-overlay");
-            if (ov) ov.classList.add("hidden");
-        }
-
-        function startMotionRepChecker() {
-            const video = document.getElementById("rep-video");
-            const canvas = document.getElementById("rep-process-canvas");
-            const ctx = canvas.getContext("2d", { willReadFrequently: true });
-            const w = 160;
-            const h = 120;
-            canvas.width = w;
-            canvas.height = h;
-
-            function loop() {
-                if (!repStream) return;
-                if (video.readyState >= 2) {
-                    ctx.drawImage(video, 0, 0, w, h);
-                    const data = ctx.getImageData(0, 0, w, h).data;
-                    if (prevFrame) {
-                        let moved = 0;
-                        const total = w * h;
-                        for (let i = 0; i < data.length; i += 4) {
-                            const l1 = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-                            const l2 = 0.299 * prevFrame[i] + 0.587 * prevFrame[i + 1] + 0.114 * prevFrame[i + 2];
-                            if (Math.abs(l1 - l2) > 22) moved++;
-                        }
-                        const raw = Math.min(100, Math.round((moved / total) * 260));
-                        smoothMotion = Math.round(smoothMotion * 0.7 + raw * 0.3);
-                        document.getElementById("rep-motion-meter").textContent = "الحركة: " + smoothMotion + "%";
-
-                        if (repState === "up" && smoothMotion > 18) {
-                            repState = "down";
-                            document.getElementById("rep-phase-badge").textContent = "مرحلة الأداء";
-                            document.getElementById("rep-feedback-text").textContent = "أكمل الحركة ثم عد للوضع المستقر لاحتساب التكرار.";
-                        } else if (repState === "down" && smoothMotion < 7) {
-                            repState = "up";
-                            repCounter++;
-                            document.getElementById("rep-count-display").textContent = String(repCounter);
-                            document.getElementById("rep-phase-badge").textContent = "تكرار #" + repCounter;
-                            document.getElementById("rep-feedback-text").textContent = "تم احتساب التكرار رقم " + repCounter + ".";
-                        }
-                    }
-                    prevFrame = new Uint8ClampedArray(data);
-                }
-                repRafId = requestAnimationFrame(loop);
-            }
-            repRafId = requestAnimationFrame(loop);
-        }
-
-        function startGeminiRepChecker(apiKey) {
-            const video = document.getElementById("rep-video");
-            const canvas = document.getElementById("rep-process-canvas");
-            const ctx = canvas.getContext("2d");
-            canvas.width = 480;
-            canvas.height = 360;
-            document.getElementById("rep-feedback-text").textContent = "يتم فحص الوضعية دورياً عبر Gemini Vision...";
-
-            repGeminiTimer = setInterval(async function () {
-                if (!repStream || checkingGeminiRep || video.readyState < 2) return;
-                checkingGeminiRep = true;
-                try {
-                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                    const base64 = canvas.toDataURL("image/jpeg", 0.75).split(",")[1];
-                    const exName = REP_LABELS[document.getElementById("rep-exercise-select").value] || "تمرين";
-                    const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            contents: [{
-                                role: "user",
-                                parts: [
-                                    { text: "الشخص يؤدي تمرين " + exName + ". أعد JSON فقط بدون markdown: {\"state\":\"down\" أو \"up\",\"tip\":\"نصيحة قصيرة بالعربية\"}" },
-                                    { inlineData: { mimeType: "image/jpeg", data: base64 } }
-                                ]
-                            }]
-                        })
-                    });
-                    if (resp.ok) {
-                        const json = await resp.json();
-                        const raw = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "";
-                        const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
-                        if (parsed.state === "down" && repState === "up") {
-                            repState = "down";
-                            document.getElementById("rep-phase-badge").textContent = "وضعية نزول / انقباض";
-                        } else if (parsed.state === "up" && repState === "down") {
-                            repState = "up";
-                            repCounter++;
-                            document.getElementById("rep-count-display").textContent = String(repCounter);
-                            document.getElementById("rep-phase-badge").textContent = "تكرار #" + repCounter;
-                        }
-                        if (parsed.tip) {
-                            document.getElementById("rep-feedback-text").textContent = parsed.tip;
-                        }
-                    }
-                } catch (err) {
-                    // تجاهل أخطاء الاتصال العابرة
-                } finally {
-                    checkingGeminiRep = false;
-                }
-            }, 2500);
-        }
-
-        function logCompletedSet() {
-            if (repCounter <= 0) {
-                showToast("أدّ بعض التكرارات أولاً قبل حفظ الجولة", "warn");
-                return;
-            }
-            const exKey = document.getElementById("rep-exercise-select").value;
-            appState.workoutSets.unshift({
-                id: Date.now(),
-                exercise: REP_LABELS[exKey] || exKey,
-                reps: repCounter,
-                time: new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" })
-            });
-            saveState();
-            updateAllUI();
-            showToast("تم حفظ الجولة (" + repCounter + " تكرارات)");
-        }
-
         // تحديث الواجهة بالكامل
         function updateAllUI() {
             const p = appState.profile || DEFAULT_STATE.profile;
@@ -2290,31 +2210,17 @@
                 cupsHtml += '<button type="button" class="cup-btn' + (i <= cups ? " active" : "") + '" onclick="setWaterCups(' + i + ')">' + i + '</button>';
             }
             document.getElementById("water-cups-grid").innerHTML = cupsHtml;
-
-            const setsList = document.getElementById("workout-sets-log");
-            if (!appState.workoutSets || appState.workoutSets.length === 0) {
-                setsList.innerHTML = '<div class="section-sub">لا توجد جولات محفوظة بعد.</div>';
-            } else {
-                setsList.innerHTML = appState.workoutSets.map(function (s) {
-                    return (
-                        '<div class="item-box row-flex" style="justify-content: space-between; padding: 8px 12px;">' +
-                            '<span style="font-weight: 800; font-size: 12px;">' + s.exercise + '</span>' +
-                            '<span style="color: var(--accent); font-weight: 900; font-size: 12px;">' + s.reps + ' عدة (' + s.time + ')</span>' +
-                        '</div>'
-                    );
-                }).join("");
-            }
         }
 
         function resetAllData() {
             try {
-                stopRepCamera();
                 closeMealCamera();
                 safeRemoveStorage("fitpro_v3_state");
                 appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-                resetRepCounter(false);
                 syncInputsFromState();
                 renderFoodDatabase();
+                renderCustomExercisePicker();
+                renderCustomWorkoutsList();
                 generateWorkoutPlan();
                 renderExerciseLibrary();
                 updateAllUI();
@@ -2349,6 +2255,8 @@
                 syncInputsFromState();
                 updateAiBadge();
                 renderFoodDatabase();
+                renderCustomExercisePicker();
+                renderCustomWorkoutsList();
                 generateWorkoutPlan();
                 renderExerciseLibrary();
                 updateAllUI();
